@@ -76,8 +76,9 @@ rl.question("Masukkan nama: ", (nama) => {
                         console.log("Tidak lulus"); // tampil kalo skor di bawah 50
                     }
                     // perhitungan pajak dan total bayar 
-                    let nilaiPajak = harga * pajak; //hitung nmnimal pajak dengan  cara mengkalikan harga dengan pajak 10%
+                    const nilaiPajak = harga * pajak; 
                     total = harga + nilaiPajak;// tanbahkan harga dan pajak yang sudah di hitung harga kali pajak
+                    return total;
                     // output hasil perhitugan 
                   console.log("totalbayar " + nama + " : Rp " + total);
                     // Menutup terminal atau proses readline
