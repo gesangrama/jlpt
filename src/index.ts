@@ -34,6 +34,7 @@ function tampilSemusData() {
     console.log("\n== Daftar peserta Jlpt ==\n");
     console.table(daftarPeserta);
 }
+// MENU UTAMA
 function tampilMenuUtama() {
     console.log("\n== Menu Utama ==");
     console.log("1 Tambah Peserta (Create)");
@@ -117,7 +118,7 @@ rl.question("Masukkan nama: ", (nama) => {
                 let member = (inputMember.trim().toLowerCase() == 'y'); // Jika ketik 'y' maka nilainya true
                 // Pertanyaan 5: Input String atau input metode bayar yang akan di pilih
                 rl.question(" bayar (tunai/transfer/dana): ", (metodeBayar) => {
-                    // LEVEL 2: IF (cek batas lulus minimal skor 50) ini buat perbandingan skor tes kalian dengan minimal lulus 50
+                    // LEVEL 2: IF 
                     if (skorTes >= 50) {
                         //  LEVEL 3: IF KEDUA (Operator Logika &&) (cek dapet promo atau nggak, wajib skor >=80 DAN statusnya member)
                         if (skorTes >= 80 && member == true) {  
@@ -142,7 +143,15 @@ rl.question("Masukkan nama: ", (nama) => {
                     total = harga + nilaiPajak;// tanbahkan harga dan pajak yang sudah di hitung harga kali pajak
                     // output hasil perhitugan 
                   console.log("totalbayar " + nama + " : Rp " + total);
-                    // Menutup terminal atau proses readline
+                   const idBaru = "JLPT-00" + (daftarPeserta.length + 1);
+                   daftarPeserta.push({
+                    id: idBaru,
+                    nama: nama.trim(),
+                    level: pilihLevel.trim().toLowerCase(),
+                    totalBiaya: total,
+                    sudahBayar: true,
+                   });
+                   console.log("id berhasil di simpan: " + idBaru);
                     tampilMenuUtama();
                 });
             });
