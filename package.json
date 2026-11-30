@@ -1,7 +1,8 @@
 {
   "devDependencies": {
-    "@types/node": "^26.6.4",
-    "typescript": "^7.0.2"
+    "@types/node": "^26.6.11",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
   },
   "name": "jlpt",
   "version": "1.0.0",

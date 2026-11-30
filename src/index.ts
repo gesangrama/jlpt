@@ -31,8 +31,52 @@ const daftarPeserta: PesertaJLPT[] = [
 console.log(" sistem jlpt  ");
 console.log(" KOMBAWA MINASAN KONICHIWA");
 function tampilSemusData() {
+    if (daftarPeserta.length === 0) {
+        console.log("\nData peserta masih kosong.");
+        return;
+    }
     console.log("\n== Daftar peserta Jlpt ==\n");
     console.table(daftarPeserta);
+}
+// DETAIL PESERTA BERDASARKAN ID (Read Detail)
+function tampilDetailPeserta() {
+    if (daftarPeserta.length === 0) {
+        console.log("\nData peserta masih kosong.");
+        tampilMenuUtama();
+        return;
+    }
+
+    rl.question("Masukkan ID peserta (contoh: JLPT-001): ", (inputId) => {
+        const idCari = inputId.trim().toUpperCase();
+
+        if (idCari === "") {
+            console.log("ID tidak boleh kosong");
+            tampilMenuUtama();
+            return;
+        }
+
+        let ditemukan: PesertaJLPT | undefined;
+        for (let i = 0; i < daftarPeserta.length; i++) {
+            const data = daftarPeserta[i];
+            if (data && data.id === idCari) {
+                ditemukan = data;
+                break;
+            }
+        }
+
+        if (ditemukan) {
+            console.log("\n== Detail Peserta ==");
+            console.log("ID           : " + ditemukan.id);
+            console.log("Nama         : " + ditemukan.nama);
+            console.log("Level        : " + ditemukan.level);
+            console.log("Total Biaya  : Rp " + ditemukan.totalBiaya);
+            console.log("Status Bayar : " + (ditemukan.sudahBayar ? "Sudah bayar" : "Belum bayar"));
+        } else {
+            console.log("ID " + idCari + " tidak ditemukan");
+        }
+
+        tampilMenuUtama();
+    });
 }
 // MENU UTAMA
 function tampilMenuUtama() {
@@ -55,6 +99,8 @@ function tampilMenuUtama() {
                 tampilMenuUtama();
                 break;
             case "3":
+                tampilDetailPeserta();
+                break;
             case "4":
             case "5":
             case "6":
