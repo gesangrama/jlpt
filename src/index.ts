@@ -78,6 +78,75 @@ function tampilDetailPeserta() {
         tampilMenuUtama();
     });
 }
+
+ // UPDATE DATA PESERTA
+function updatePeserta() {
+    rl.question("Masukkan ID peserta yang ingin diubah: ", (inputId) => {
+        const idCari = inputId.trim().toUpperCase();
+
+        let ditemukan: PesertaJLPT | undefined;
+
+        for (let i = 0; i < daftarPeserta.length; i++) {
+            const data = daftarPeserta[i];
+
+            if (data && data.id === idCari) {
+                ditemukan = data;
+                break;
+            }
+        }
+
+        if (!ditemukan) {
+            console.log("ID peserta tidak ditemukan.");
+            tampilMenuUtama();
+            return;
+        }
+
+        const peserta = ditemukan;
+
+        console.log("\n== UPDATE DATA PESERTA ==");
+        console.log("1. Ubah level tes");
+        console.log("2. Ubah status pembayaran");
+
+        rl.question("Pilih data yang ingin diubah (1-2): ", (pilihan) => {
+            if (pilihan.trim() === "1") {
+                rl.question("Masukkan level baru (N1-N5): ", (levelBaru) => {
+                    const level = levelBaru.trim().toLowerCase();
+
+                    if (!["n1", "n2", "n3", "n4", "n5"].includes(level)) {
+                        console.log("Level tidak valid!");
+                    } else {
+                        peserta.level = level;
+                        console.log("Level berhasil diperbarui!");
+                    }
+
+                    tampilMenuUtama();
+                });
+
+            } else if (pilihan.trim() === "2") {
+                rl.question("Sudah bayar? (y/n): ", (status) => {
+                    const jawaban = status.trim().toLowerCase();
+
+                    if (jawaban === "y") {
+                        peserta.sudahBayar = true;
+                        console.log("Status pembayaran: Sudah bayar");
+                    } else if (jawaban === "n") {
+                        peserta.sudahBayar = false;
+                        console.log("Status pembayaran: Belum bayar");
+                    } else {
+                        console.log("Input harus y atau n!");
+                    }
+
+                    tampilMenuUtama();
+                });
+
+            } else {
+                console.log("Pilihan tidak valid!");
+                tampilMenuUtama();
+            }
+        });
+    });
+}
+
 // MENU UTAMA
 function tampilMenuUtama() {
     console.log("\n== Menu Utama ==");
@@ -102,15 +171,14 @@ function tampilMenuUtama() {
                 tampilDetailPeserta();
                 break;
             case "4":
+    updatePeserta();
+    break;
+
             case "5":
             case "6":
-                console.log("masih proses.");
-                tampilMenuUtama();
-                break;
-            case "7":
-                console.log("Program selesai");
-                rl.close();
-                break;
+    console.log("masih proses.");
+    tampilMenuUtama();
+    break;
           default:
                 console.log("\n[ERROR] Pilihan tidak valid! Masukkan angka 1-7.\n");
                 tampilMenuUtama();
