@@ -1,87 +1,131 @@
-// mengimpor readline dari modul redline untuk membaca input dan output dari terminal
+// Mengimpor readline dari modul readline untuk membaca input dan output dari terminal
 import * as readline from 'readline';
-// di bawah ini adalah kode untuk antarmuka untuk membaca input dan output dari terminal
+
+// Antarmuka untuk membaca input dan output dari terminal
 const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout
 });
-// di bawah ini deklarasi variable awal contoh let yang dinamis yang bisa di ubah nantinya dan const yang nilainya tetap
-const pajak = 0.10; // mengatur pajak tetap 10%
-const diskon = 100000; // set diskon tetap 100k
-let harga = 0; // set  harga awal nya 0
-let total = 0; //  set tottal  awlaanya nya 0
-console.log(" sistem jlpt  ");
-console.log(" KOMBAWA MINASAN KONICHIWA");
-// pertanyaan meminta input nama kalian
+
+// Deklarasi konstanta & variabel awal
+const pajak = 0.10; // pajak tetap 10%
+const diskon = 100000; // diskon tetap 100k
+let harga = 0;
+let total = 0;
+
+// Data daftar level & metode bayar dalam bentuk Array agar bisa di-forEach
+const daftarLevel = [
+    { kode: "n5", tarif: 250000 },
+    { kode: "n4", tarif: 260000 },
+    { kode: "n3", tarif: 300000 },
+    { kode: "n2", tarif: 350000 },
+    { kode: "n1", tarif: 360000 }
+];
+
+const daftarMetode = ["tunai", "transfer", "dana"];
+
+console.log("=== SISTEM JLPT ===");
+console.log("KONBANWA MINASAN, KONNICHIWA!\n");
+
+// 1. forEach untuk menampilkan daftar level & harga di awal
+console.log("Daftar Level & Biaya:");
+daftarLevel.forEach((item) => {
+    console.log(`- ${item.kode.toUpperCase()} : Rp ${item.tarif.toLocaleString('id-ID')}`);
+});
+console.log("");
+
+// Pertanyaan 1: Input nama
 rl.question("Masukkan nama: ", (nama) => {
+    const namaBersih = nama.trim();
 
-    // kondisi jika input kosong
-    if (nama.trim() === "") {
-        console.log("input tidak boleh kosong");
+    if (namaBersih === "") {
+        console.log("Input tidak boleh kosong");
         rl.close();
         return;
     }
 
-    // kondisi jika input angka
-    if (!isNaN(Number(nama))){
-        console.log("input harus huruf");
+    if (!isNaN(Number(namaBersih))) {
+        console.log("Input harus huruf");
         rl.close();
         return;
     }
-    // pertnyaan meminta kalaian menginput atau memeilih kevel
-    rl.question("pilih level n1 n2 n3 n4 n5: ", (pilihLevel) => {
-        // LEVEL 1: SWITCH PERTAMA cek level yang akan di pilih supaya sistem bisa nentuin harganya
-        switch (pilihLevel) {
-            case "n5":
-         harga = 250000; break;
-            case "n4":
-         harga = 260000; break;
-            case "n3":
-             harga = 300000;   break;
-            case"n2":
-            harga = 350000; break;
-            case"n1":
-            harga = 360000;  break;
-            //kalok ngeti selain n1-n5 program akan berhenti dan memunculkan console lpg di bawah ini
-            default: console.log("Tuu level gak ada bro sorry yeee cuman ada n1-n5!"); 
+
+    // Pertanyaan 2: Pilih level
+    rl.question("Pilih level (n1 / n2 / n3 / n4 / n5): ", (pilihLevel) => {
+        const levelInput = pilihLevel.trim().toLowerCase();
+
+        // 2. forEach untuk mencocokkan level yang dipilih dan mengambil tarifnya
+        daftarLevel.forEach((item) => {
+            if (item.kode === levelInput) {
+                harga = item.tarif;
+            }
+        });
+
+        // Jika harga masih 0, berarti level tidak ditemukan di array daftarLevel
+        if (harga === 0) {
+            console.log("Tuu level gak ada bro sorry yeee cuman ada n1-n5!");
+            rl.close();
+            return;
+        }
+
+        // Pertanyaan 3: Input skor tes
+        rl.question("Masukkan hasil skor tes nya ya kakak :3 (0-100): ", (inputSkor) => {
+            const skorTes = Number(inputSkor.trim());
+
+            if (inputSkor.trim() === "" || isNaN(skorTes) || skorTes < 0 || skorTes > 100) {
+                console.log("Skor tidak valid! Masukkan angka antara 0 - 100.");
                 rl.close();
                 return;
-        }
-        // Pertanyaan 3: meminta input skor tes kalian
-        rl.question("Masukkan hasil skor tes nya ya kakak :3 (0-100): ", (inputSkor) => {
-            let skorTes = Number(inputSkor); // ubah tipe string dari terminal jadi tipe angka
-            // Pertanyaan 4: Input boolean atau input number yang di ubah menjadi boolen
-            rl.question("apakah kamu member ? (y/n): ", (inputMember) => {
-                let member = (inputMember == 'y'); // Jika ketik 'y' maka nilainya true
-                // Pertanyaan 5: Input String atau input metode bayar yang akan di pilih
-                rl.question(" bayar (tunai/transfer/dana): ", (metodeBayar) => {
-                    // LEVEL 2: IF (cek batas lulus minimal skor 50) ini buat perbandingan skor tes kalian dengan minimal lulus 50
-                    if (skorTes >= 50) {
-                        //  LEVEL 3: IF KEDUA (Operator Logika &&) (cek dapet promo atau nggak, wajib skor >=80 DAN statusnya member)
-                        if (skorTes >= 80 && member == true) {  
-                            // --- LEVEL 4:SWITCH (buat nentuin potongan harga dari cara bayarnya) Paket A) ---
-                            switch (metodeBayar) {
-                                case "dana":
-                                    // Operator perhitungan diskon (-=)
-                                    harga -= diskon; break;// jika memakai dana dapet diskon full 100k
-                                case "transfer":
-                                    // Operator perhitungan(-=) dan Aritmatika (/)
-                                    harga -= (diskon / 2); break; // jikatranfer di potong 50k
-                                case "tunai": break; // jika tunai gak di potong samsek
-                                default:
-                                    console.log("metode tidak ada "); break; //jika memasukan metode selain di atas akan muncul metode tidk ada
-                            }
-                            }
-                    } else {
-                        console.log("Tidak lulus"); // tampil kalo skor di bawah 50
+            }
+
+            // Pertanyaan 4: Input status member
+            rl.question("Apakah kamu member? (y/n): ", (inputMember) => {
+                const member = inputMember.trim().toLowerCase() === 'y';
+
+                // Pertanyaan 5: Input metode bayar
+                rl.question("Bayar (tunai/transfer/dana): ", (metodeBayar) => {
+                    const metode = metodeBayar.trim().toLowerCase();
+                    let metodeValid = false;
+
+                    // 3. forEach untuk memvalidasi apakah metode bayar tersedia di array daftarMetode
+                    daftarMetode.forEach((item) => {
+                        if (item === metode) {
+                            metodeValid = true;
+                        }
+                    });
+
+                    if (!metodeValid) {
+                        console.log("Metode tidak ada");
+                        rl.close();
+                        return;
                     }
-                    // perhitungan pajak dan total bayar 
-                    const nilaiPajak = harga * pajak; 
-                    total = harga + nilaiPajak;// tanbahkan harga dan pajak yang sudah di hitung harga kali pajak
-                    return total;
-                    // output hasil perhitugan 
-                  console.log("totalbayar " + nama + " : Rp " + total);
-                    // Menutup terminal atau proses readline
+
+                    // Cek kelulusan & syarat promo diskon
+                    if (skorTes >= 50) {
+                        if (skorTes >= 80 && member) {
+                            switch (metode) {
+                                case "dana":
+                                    harga -= diskon; // potongan full 100k
+                                    break;
+                                case "transfer":
+                                    harga -= (diskon / 2); // potongan 50k
+                                    break;
+                                case "tunai":
+                                    break; // tanpa potongan
+                            }
+                        }
+                    } else {
+                        console.log("Tidak lulus");
+                    }
+
+                    // Perhitungan pajak dan total bayar
+                    const nilaiPajak = harga * pajak;
+                    total = harga + nilaiPajak;
+
+                    // Output hasil perhitungan
+                    console.log(`\nTotal bayar ${namaBersih} : Rp ${total.toLocaleString('id-ID')}`);
+
+                    // Menutup terminal / proses readline
                     rl.close();
                 });
             });
