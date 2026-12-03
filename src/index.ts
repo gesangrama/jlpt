@@ -6,6 +6,9 @@ const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout
 });
+function tanya(pertanyaan: string): Promise<string> {
+    return new Promise((resolve) => rl.question(pertanyaan, resolve));
+}
 // di bawah ini deklarasi variable awal contoh let yang dinamis yang bisa di ubah nantinya dan const yang nilainya tetap
 
 const pajak = 0.10; // mengatur pajak tetap 10%
@@ -28,30 +31,39 @@ const daftarPeserta: PesertaJLPT[] = [
         sudahBayar: true,
     }
 ];
-console.log(" sistem jlpt  ");
-console.log(" KOMBAWA MINASAN KONICHIWA");
-function tampilSemusData() {
+console.log(" sistem jlpt  "); 
+function tampilSemusData(): void {
     if (daftarPeserta.length === 0) {
         console.log("\nData peserta masih kosong.");
         return;
     }
     console.log("\n== Daftar peserta Jlpt ==\n");
     console.table(daftarPeserta);
+
+    // Loop while untuk menghitung total pemasukan (sesuai flowchart Read All)
+    let i = 0;
+    let totalPemasukan = 0;
+    while (i < daftarPeserta.length) {
+        const data = daftarPeserta[i];
+        if (data) {
+            totalPemasukan += data.totalBiaya;
+        }
+        i++;
+    }
+    console.log("Total Pemasukan: Rp " + totalPemasukan);
 }
 // DETAIL PESERTA BERDASARKAN ID (Read Detail)
-function tampilDetailPeserta() {
+async function tampilDetailPeserta()  {
     if (daftarPeserta.length === 0) {
         console.log("\nData peserta masih kosong.");
-        tampilMenuUtama();
         return;
     }
 
-    rl.question("Masukkan ID peserta (contoh: JLPT-001): ", (inputId) => {
+    const inputId = await tanya("Masukkan ID peserta (contoh: JLPT-001): ");
         const idCari = inputId.trim().toUpperCase();
 
         if (idCari === "") {
             console.log("ID tidak boleh kosong");
-            tampilMenuUtama();
             return;
         }
 
@@ -74,14 +86,11 @@ function tampilDetailPeserta() {
         } else {
             console.log("ID " + idCari + " tidak ditemukan");
         }
-
-        tampilMenuUtama();
-    });
 }
 
  // UPDATE DATA PESERTA
-function updatePeserta() {
-    rl.question("Masukkan ID peserta yang ingin diubah: ", (inputId) => {
+async function updatePeserta() {
+    const inputId = await tanya("Masukkan ID peserta yang ingin diubah: ");
         const idCari = inputId.trim().toUpperCase();
 
         let ditemukan: PesertaJLPT | undefined;
@@ -97,7 +106,7 @@ function updatePeserta() {
 
         if (!ditemukan) {
             console.log("ID peserta tidak ditemukan.");
-            tampilMenuUtama();
+           
             return;
         }
 
@@ -107,9 +116,9 @@ function updatePeserta() {
         console.log("1. Ubah level tes");
         console.log("2. Ubah status pembayaran");
 
-        rl.question("Pilih data yang ingin diubah (1-2): ", (pilihan) => {
+     const pilihan = await tanya("Pilih data yang ingin diubah (1-2): ");   
             if (pilihan.trim() === "1") {
-                rl.question("Masukkan level baru (N1-N5): ", (levelBaru) => {
+               const levelBaru = await tanya("Masukkan level baru (N1-N5): "); 
                     const level = levelBaru.trim().toLowerCase();
 
                     if (!["n1", "n2", "n3", "n4", "n5"].includes(level)) {
@@ -119,11 +128,11 @@ function updatePeserta() {
                         console.log("Level berhasil diperbarui!");
                     }
 
-                    tampilMenuUtama();
-                });
+                    
+                
 
             } else if (pilihan.trim() === "2") {
-                rl.question("Sudah bayar? (y/n): ", (status) => {
+              const status = await tanya("Sudah bayar? (y/n): ");
                     const jawaban = status.trim().toLowerCase();
 
                     if (jawaban === "y") {
@@ -135,20 +144,16 @@ function updatePeserta() {
                     } else {
                         console.log("Input harus y atau n!");
                     }
-
-                    tampilMenuUtama();
-                });
-
             } else {
                 console.log("Pilihan tidak valid!");
-                tampilMenuUtama();
+              
             }
-        });
-    });
 }
 
 // MENU UTAMA
-function tampilMenuUtama() {
+async function tampilMenuUtama() {
+     let jalan = true;
+while (jalan) {
     console.log("\n== Menu Utama ==");
     console.log("1 Tambah Peserta (Create)");
     console.log("2 lihat semua daftar peserta (read all)");
@@ -158,55 +163,58 @@ function tampilMenuUtama() {
     console.log("6 cari dan filter peserta (search)");
     console.log("7 keluar");
 
-    rl.question("pilih menu (1-7):", (pilihanMenu) => {
+   const pilihanMenu = await tanya("pilih menu (1-7):");
         switch (pilihanMenu.trim()) {
             case "1":
-                inputPendaftaran();
+                await inputPendaftaran();
                 break;
             case "2":
-                tampilSemusData();
-                tampilMenuUtama();
+                await tampilSemusData();  
                 break;
             case "3":
-                tampilDetailPeserta();
+                await tampilDetailPeserta();
                 break;
             case "4":
-    updatePeserta();
-    break;
+                await updatePeserta();
+                break;
 
             case "5":
             case "6":
     console.log("masih proses.");
-    tampilMenuUtama();
+   
     break;
-          default:
+    case "7":
+    jalan = false;
+    break;
+    default:
                 console.log("\n[ERROR] Pilihan tidak valid! Masukkan angka 1-7.\n");
-                tampilMenuUtama();
-        }
-    });
-}
+                break;
+        } // <--- ini penutup switch (di atas Program selesai)
+    } // <--- ini penutup while (di atas Program selesai)
 
-
-function inputPendaftaran() {
+    console.log("Program selesai.");
+    rl.close();
+} 
+async function inputPendaftaran() {
 // pertanyaan meminta input nama kalian
-rl.question("Masukkan nama: ", (nama) => {
+const nama = await tanya("Masukkan nama: ");
 
     // kondisi jika input kosong
 
     if (nama.trim() === "") {
         console.log("input tidak boleh kosong");
-        tampilMenuUtama();
+        
         return;
     }
 
     // kondisi jika input angka
     if (!isNaN(Number(nama))){
         console.log("input harus huruf");
-        tampilMenuUtama();
+        
         return;
     }
     // pertnyaan meminta kalaian menginput atau memeilih kevel
-    rl.question("pilih level n1 n2 n3 n4 n5: ", (pilihLevel) => {
+    const pilihLevel = await tanya("pilih level n1 n2 n3 n4 n5: ");
         // LEVEL 1: SWITCH PERTAMA cek level yang akan di pilih supaya sistem bisa nentuin harganya
         switch (pilihLevel.trim().toLowerCase()) {
             case "n5":
@@ -221,17 +229,17 @@ rl.question("Masukkan nama: ", (nama) => {
             harga = 360000;  break;
             //kalok ngeti selain n1-n5 program akan berhenti dan memunculkan console lpg di bawah ini
             default: console.log("Tuu level gak ada bro sorry yeee cuman ada n1-n5!"); 
-               tampilMenuUtama();
+               
                 return;
                 }
         // Pertanyaan 3: meminta input skor tes kalian
-        rl.question("Masukkan hasil skor tes nya ya kakak :3 (0-100): ", (inputSkor) => {
+        const inputSkor = await tanya("Masukkan hasil skor tes nya ya kakak :3 (0-100): ");
             let skorTes = Number(inputSkor); // ubah tipe string dari terminal jadi tipe angka
             // Pertanyaan 4: Input boolean atau input number yang di ubah menjadi boolen
-            rl.question("apakah kamu member ? (y/n): ", (inputMember) => {
+            const inputMember = await tanya("apakah kamu member ? (y/n): ");
                 let member = (inputMember.trim().toLowerCase() == 'y'); // Jika ketik 'y' maka nilainya true
                 // Pertanyaan 5: Input String atau input metode bayar yang akan di pilih
-                rl.question(" bayar (tunai/transfer/dana): ", (metodeBayar) => {
+                const metodeBayar = await tanya(" bayar (tunai/transfer/dana): ");
                     // LEVEL 2: IF 
                     if (skorTes >= 50) {
                         //  LEVEL 3: IF KEDUA (Operator Logika &&) (cek dapet promo atau nggak, wajib skor >=80 DAN statusnya member)
@@ -266,11 +274,5 @@ rl.question("Masukkan nama: ", (nama) => {
                     sudahBayar: true,
                    });
                    console.log("id berhasil di simpan: " + idBaru);
-                    tampilMenuUtama();
-                });
-            });
-        });
-    });
-});
 }
 tampilMenuUtama();
