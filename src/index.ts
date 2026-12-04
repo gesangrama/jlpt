@@ -98,6 +98,10 @@ async function updatePeserta() {
 
     const inputId = await tanya("Masukkan ID peserta yang ingin diubah: ");
     const idCari = inputId.trim().toUpperCase();
+    if (idCari === "") {
+        console.log("ID tidak boleh kosong!");
+        return;
+    }
 
     const index = daftarPeserta.findIndex((data) => data.id === idCari);
 
@@ -205,3 +209,118 @@ async function hapusPeserta() {
         console.log("Input harus y atau n! Penghapusan dibatalkan.");
     }
 }
+
+async function tampilMenuUtama() {
+    let jalan = true;
+    while (jalan) {
+        console.log("\n== Menu Utama ==");
+        console.log("1 Tambah Peserta (Create)");
+        console.log("2 lihat semua daftar peserta (read all)");
+        console.log("3 lihat detail Peserta ny id (read Detail)");
+        console.log("4 ubah data peserta (update)");
+        console.log("5 hapus data peserta (delete)");
+        console.log("6 cari dan filter peserta (search)");
+        console.log("7 keluar");
+
+        const pilihanMenu = await tanya("pilih menu (1-7): ");
+        switch (pilihanMenu.trim()) {
+            case "1":
+                await inputPendaftaran();
+                break;
+            case "2":
+                tampilSemusData();
+                break;
+            case "3":
+                await tampilDetailPeserta();
+                break;
+            case "4":
+                await updatePeserta();
+                break;
+            case "5":
+                await hapusPeserta();
+                break;
+            case "6":
+                console.log("masih proses.");
+                break;
+            case "7":
+                jalan = false;
+                break;
+            default:
+                console.log("\n[ERROR] Pilihan tidak valid! Masukkan angka 1-7.\n");
+                break;
+        }
+    }
+
+    console.log("Program selesai.");
+    rl.close();
+}
+
+async function inputPendaftaran() {
+    const nama = await tanya("Masukkan nama: ");
+
+    if (nama.trim() === "") {
+        console.log("input tidak boleh kosong");
+        return;
+    }
+
+    if (!isNaN(Number(nama))) {
+        console.log("input harus huruf");
+        return;
+    }
+
+    const pilihLevel = await tanya("pilih level n1 n2 n3 n4 n5: ");
+    switch (pilihLevel.trim().toLowerCase()) {
+        case "n5": harga = 250000; break;
+        case "n4": harga = 260000; break;
+        case "n3": harga = 300000; break;
+        case "n2": harga = 350000; break;
+        case "n1": harga = 360000; break;
+        default:
+            console.log("Tuu level gak ada bro sorry yeee cuman ada n1-n5!");
+            return;
+    }
+
+    const inputSkor = await tanya("Masukkan hasil skor tes nya ya kakak :3 (0-100): ");
+    let skorTes = Number(inputSkor);
+
+    const inputMember = await tanya("apakah kamu member ? (y/n): ");
+    let member = (inputMember.trim().toLowerCase() == 'y');
+
+    const metodeBayar = await tanya("bayar (tunai/transfer/dana): ");
+
+    if (skorTes >= 50) {
+        if (skorTes >= 80 && member == true) {
+            switch (metodeBayar.trim().toLowerCase()) {
+                case "dana":
+                    harga -= diskon;
+                    break;
+                case "transfer":
+                    harga -= (diskon / 2);
+                    break;
+                case "tunai":
+                    break;
+                default:
+                    console.log("metode tidak ada ");
+                    break;
+            }
+        }
+    } else {
+        console.log("Tidak lulus");
+    }
+
+    let nilaiPajak = harga * pajak;
+    total = harga + nilaiPajak;
+    console.log("totalbayar " + nama + " : Rp " + total);
+
+    const idBaru = "JLPT-00" + (daftarPeserta.length + 1);
+    daftarPeserta.push({
+        id: idBaru,
+        nama: nama.trim(),
+        level: pilihLevel.trim().toLowerCase(),
+        totalBiaya: total,
+        sudahBayar: true,
+    });
+    console.log("id berhasil di simpan: " + idBaru);
+}
+
+tampilMenuUtama();
