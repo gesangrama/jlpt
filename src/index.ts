@@ -88,67 +88,83 @@ async function tampilDetailPeserta()  {
         }
 }
 
- // UPDATE DATA PESERTA
+
+// UPDATE DATA PESERTA
 async function updatePeserta() {
+    if (daftarPeserta.length === 0) {
+        console.log("\nData peserta masih kosong.");
+        return;
+    }
+
     const inputId = await tanya("Masukkan ID peserta yang ingin diubah: ");
-        const idCari = inputId.trim().toUpperCase();
+    const idCari = inputId.trim().toUpperCase();
 
-        let ditemukan: PesertaJLPT | undefined;
+    const index = daftarPeserta.findIndex((data) => data.id === idCari);
 
-        for (let i = 0; i < daftarPeserta.length; i++) {
-            const data = daftarPeserta[i];
+    if (index === -1) {
+        console.log("ID " + idCari + " tidak ditemukan.");
+        return;
+    }
 
-            if (data && data.id === idCari) {
-                ditemukan = data;
-                break;
-            }
-        }
+    const peserta = daftarPeserta[index]!;
 
-        if (!ditemukan) {
-            console.log("ID peserta tidak ditemukan.");
-           
+    // Menampilkan nilai lama sebelum diubah
+    console.log("\n== DATA LAMA PESERTA ==");
+    console.log("ID           : " + peserta.id);
+    console.log("Nama         : " + peserta.nama);
+    console.log("Level        : " + peserta.level);
+    console.log("Total Biaya  : Rp " + peserta.totalBiaya);
+    console.log("Status Bayar : " + (peserta.sudahBayar ? "Sudah bayar" : "Belum bayar"));
+    console.log("\n(Tekan Enter langsung jika kolom tidak ingin diubah)");
+
+    // 1. Ubah Nama (bisa dilewati)
+    const namaBaru = await tanya("Nama baru [" + peserta.nama + "]: ");
+    if (namaBaru.trim() !== "") {
+        if (!isNaN(Number(namaBaru))) {
+            console.log("Input nama harus huruf! Perubahan dibatalkan.");
             return;
         }
+        peserta.nama = namaBaru.trim();
+    }
 
-        const peserta = ditemukan;
+    // 2. Ubah Level (bisa dilewati + validasi + hitung ulang biaya)
+    const levelBaru = await tanya("Level baru (n1-n5) [" + peserta.level + "]: ");
+    if (levelBaru.trim() !== "") {
+        const level = levelBaru.trim().toLowerCase();
+        let hargaBaru = 0;
 
-        console.log("\n== UPDATE DATA PESERTA ==");
-        console.log("1. Ubah level tes");
-        console.log("2. Ubah status pembayaran");
+        switch (level) {
+            case "n5": hargaBaru = 250000; break;
+            case "n4": hargaBaru = 260000; break;
+            case "n3": hargaBaru = 300000; break;
+            case "n2": hargaBaru = 350000; break;
+            case "n1": hargaBaru = 360000; break;
+            default:
+                console.log("Level tidak valid! Cuman ada n1-n5. Perubahan dibatalkan.");
+                return;
+        }
 
-     const pilihan = await tanya("Pilih data yang ingin diubah (1-2): ");   
-            if (pilihan.trim() === "1") {
-               const levelBaru = await tanya("Masukkan level baru (N1-N5): "); 
-                    const level = levelBaru.trim().toLowerCase();
+        peserta.level = level;
+        peserta.totalBiaya = hargaBaru + (hargaBaru * pajak);
+    }
 
-                    if (!["n1", "n2", "n3", "n4", "n5"].includes(level)) {
-                        console.log("Level tidak valid!");
-                    } else {
-                        peserta.level = level;
-                        console.log("Level berhasil diperbarui!");
-                    }
+    // 3. Ubah Status Pembayaran (bisa dilewati + validasi)
+    const statusBaru = await tanya("Sudah bayar? (y/n) [" + (peserta.sudahBayar ? "y" : "n") + "]: ");
+    if (statusBaru.trim() !== "") {
+        const jawaban = statusBaru.trim().toLowerCase();
+        if (jawaban === "y") {
+            peserta.sudahBayar = true;
+        } else if (jawaban === "n") {
+            peserta.sudahBayar = false;
+        } else {
+            console.log("Input status harus y atau n! Perubahan dibatalkan.");
+            return;
+        }
+    }
 
-                    
-                
-
-            } else if (pilihan.trim() === "2") {
-              const status = await tanya("Sudah bayar? (y/n): ");
-                    const jawaban = status.trim().toLowerCase();
-
-                    if (jawaban === "y") {
-                        peserta.sudahBayar = true;
-                        console.log("Status pembayaran: Sudah bayar");
-                    } else if (jawaban === "n") {
-                        peserta.sudahBayar = false;
-                        console.log("Status pembayaran: Belum bayar");
-                    } else {
-                        console.log("Input harus y atau n!");
-                    }
-            } else {
-                console.log("Pilihan tidak valid!");
-              
-            }
+    console.log("\nData peserta " + peserta.id + " berhasil diperbarui!");
 }
+
 
 // MENU UTAMA
 async function tampilMenuUtama() {
