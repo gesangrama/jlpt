@@ -1,134 +1,207 @@
-// Mengimpor readline dari modul readline untuk membaca input dan output dari terminal
+// mengimpor readline dari modul redline untuk membaca input dan output dari terminal
 import * as readline from 'readline';
 
-// Antarmuka untuk membaca input dan output dari terminal
+// di bawah ini adalah kode untuk antarmuka untuk membaca input dan output dari terminal
 const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout
 });
+function tanya(pertanyaan: string): Promise<string> {
+    return new Promise((resolve) => rl.question(pertanyaan, resolve));
+}
+// di bawah ini deklarasi variable awal contoh let yang dinamis yang bisa di ubah nantinya dan const yang nilainya tetap
 
-// Deklarasi konstanta & variabel awal
-const pajak = 0.10; // pajak tetap 10%
-const diskon = 100000; // diskon tetap 100k
-let harga = 0;
-let total = 0;
-
-// Data daftar level & metode bayar dalam bentuk Array agar bisa di-forEach
-const daftarLevel = [
-    { kode: "n5", tarif: 250000 },
-    { kode: "n4", tarif: 260000 },
-    { kode: "n3", tarif: 300000 },
-    { kode: "n2", tarif: 350000 },
-    { kode: "n1", tarif: 360000 }
+const pajak = 0.10; // mengatur pajak tetap 10%
+const diskon = 100000; // set diskon tetap 100k
+let harga = 0; // set  harga awal nya 0
+let total = 0; //  set tottal  awlaanya nya 0
+interface PesertaJLPT {
+    id: string;
+    nama: string;
+    level: string;
+    totalBiaya: number;
+    sudahBayar: boolean;
+}
+const daftarPeserta: PesertaJLPT[] = [
+    {
+        id: "JLPT-001",
+        nama: "rama",
+        level: "n5",
+        totalBiaya: 165000,
+        sudahBayar: true,
+    }
 ];
+console.log(" sistem jlpt  "); 
+function tampilSemusData(): void {
+    if (daftarPeserta.length === 0) {
+        console.log("\nData peserta masih kosong.");
+        return;
+    }
+    console.log("\n== Daftar peserta Jlpt ==\n");
+    console.table(daftarPeserta);
 
-const daftarMetode = ["tunai", "transfer", "dana"];
-
-console.log("=== SISTEM JLPT ===");
-console.log("KONBANWA MINASAN, KONNICHIWA!\n");
-
-// 1. forEach untuk menampilkan daftar level & harga di awal
-console.log("Daftar Level & Biaya:");
-daftarLevel.forEach((item) => {
-    console.log(`- ${item.kode.toUpperCase()} : Rp ${item.tarif.toLocaleString('id-ID')}`);
-});
-console.log("");
-
-// Pertanyaan 1: Input nama
-rl.question("Masukkan nama: ", (nama) => {
-    const namaBersih = nama.trim();
-
-    if (namaBersih === "") {
-        console.log("Input tidak boleh kosong");
-        rl.close();
+    // Loop while untuk menghitung total pemasukan (sesuai flowchart Read All)
+    let i = 0;
+    let totalPemasukan = 0;
+    while (i < daftarPeserta.length) {
+        const data = daftarPeserta[i];
+        if (data) {
+            totalPemasukan += data.totalBiaya;
+        }
+        i++;
+    }
+    console.log("Total Pemasukan: Rp " + totalPemasukan);
+}
+// DETAIL PESERTA BERDASARKAN ID (Read Detail)
+async function tampilDetailPeserta()  {
+    if (daftarPeserta.length === 0) {
+        console.log("\nData peserta masih kosong.");
         return;
     }
 
-    if (!isNaN(Number(namaBersih))) {
-        console.log("Input harus huruf");
-        rl.close();
-        return;
-    }
+    const inputId = await tanya("Masukkan ID peserta (contoh: JLPT-001): ");
+        const idCari = inputId.trim().toUpperCase();
 
-    // Pertanyaan 2: Pilih level
-    rl.question("Pilih level (n1 / n2 / n3 / n4 / n5): ", (pilihLevel) => {
-        const levelInput = pilihLevel.trim().toLowerCase();
-
-        // 2. forEach untuk mencocokkan level yang dipilih dan mengambil tarifnya
-        daftarLevel.forEach((item) => {
-            if (item.kode === levelInput) {
-                harga = item.tarif;
-            }
-        });
-
-        // Jika harga masih 0, berarti level tidak ditemukan di array daftarLevel
-        if (harga === 0) {
-            console.log("Tuu level gak ada bro sorry yeee cuman ada n1-n5!");
-            rl.close();
+        if (idCari === "") {
+            console.log("ID tidak boleh kosong");
             return;
         }
 
-        // Pertanyaan 3: Input skor tes
-        rl.question("Masukkan hasil skor tes nya ya kakak :3 (0-100): ", (inputSkor) => {
-            const skorTes = Number(inputSkor.trim());
-
-            if (inputSkor.trim() === "" || isNaN(skorTes) || skorTes < 0 || skorTes > 100) {
-                console.log("Skor tidak valid! Masukkan angka antara 0 - 100.");
-                rl.close();
-                return;
+        let ditemukan: PesertaJLPT | undefined;
+        for (let i = 0; i < daftarPeserta.length; i++) {
+            const data = daftarPeserta[i];
+            if (data && data.id === idCari) {
+                ditemukan = data;
+                break;
             }
+        }
 
-            // Pertanyaan 4: Input status member
-            rl.question("Apakah kamu member? (y/n): ", (inputMember) => {
-                const member = inputMember.trim().toLowerCase() === 'y';
+        if (ditemukan) {
+            console.log("\n== Detail Peserta ==");
+            console.log("ID           : " + ditemukan.id);
+            console.log("Nama         : " + ditemukan.nama);
+            console.log("Level        : " + ditemukan.level);
+            console.log("Total Biaya  : Rp " + ditemukan.totalBiaya);
+            console.log("Status Bayar : " + (ditemukan.sudahBayar ? "Sudah bayar" : "Belum bayar"));
+        } else {
+            console.log("ID " + idCari + " tidak ditemukan");
+        }
+}
 
-                // Pertanyaan 5: Input metode bayar
-                rl.question("Bayar (tunai/transfer/dana): ", (metodeBayar) => {
-                    const metode = metodeBayar.trim().toLowerCase();
-                    let metodeValid = false;
 
-                    // 3. forEach untuk memvalidasi apakah metode bayar tersedia di array daftarMetode
-                    daftarMetode.forEach((item) => {
-                        if (item === metode) {
-                            metodeValid = true;
-                        }
-                    });
+// UPDATE DATA PESERTA
+async function updatePeserta() {
+    if (daftarPeserta.length === 0) {
+        console.log("\nData peserta masih kosong.");
+        return;
+    }
 
-                    if (!metodeValid) {
-                        console.log("Metode tidak ada");
-                        rl.close();
-                        return;
-                    }
+    const inputId = await tanya("Masukkan ID peserta yang ingin diubah: ");
+    const idCari = inputId.trim().toUpperCase();
 
-                    // Cek kelulusan & syarat promo diskon
-                    if (skorTes >= 50) {
-                        if (skorTes >= 80 && member) {
-                            switch (metode) {
-                                case "dana":
-                                    harga -= diskon; // potongan full 100k
-                                    break;
-                                case "transfer":
-                                    harga -= (diskon / 2); // potongan 50k
-                                    break;
-                                case "tunai":
-                                    break; // tanpa potongan
-                            }
-                        }
-                    } else {
-                        console.log("Tidak lulus");
-                    }
+    const index = daftarPeserta.findIndex((data) => data.id === idCari);
 
-                    // Perhitungan pajak dan total bayar
-                    const nilaiPajak = harga * pajak;
-                    total = harga + nilaiPajak;
+    if (index === -1) {
+        console.log("ID " + idCari + " tidak ditemukan.");
+        return;
+    }
 
-                    // Output hasil perhitungan
-                    console.log(`\nTotal bayar ${namaBersih} : Rp ${total.toLocaleString('id-ID')}`);
+    const peserta = daftarPeserta[index]!;
 
-                    // Menutup terminal / proses readline
-                    rl.close();
-                });
-            });
-        });
-    });
-});
+    // Menampilkan nilai lama sebelum diubah
+    console.log("\n== DATA LAMA PESERTA ==");
+    console.log("ID           : " + peserta.id);
+    console.log("Nama         : " + peserta.nama);
+    console.log("Level        : " + peserta.level);
+    console.log("Total Biaya  : Rp " + peserta.totalBiaya);
+    console.log("Status Bayar : " + (peserta.sudahBayar ? "Sudah bayar" : "Belum bayar"));
+    console.log("\n(Tekan Enter langsung jika kolom tidak ingin diubah)");
+
+    // 1. Ubah Nama (bisa dilewati)
+    const namaBaru = await tanya("Nama baru [" + peserta.nama + "]: ");
+    if (namaBaru.trim() !== "") {
+        if (!isNaN(Number(namaBaru))) {
+            console.log("Input nama harus huruf! Perubahan dibatalkan.");
+            return;
+        }
+        peserta.nama = namaBaru.trim();
+    }
+
+    // 2. Ubah Level (bisa dilewati + validasi + hitung ulang biaya)
+    const levelBaru = await tanya("Level baru (n1-n5) [" + peserta.level + "]: ");
+    if (levelBaru.trim() !== "") {
+        const level = levelBaru.trim().toLowerCase();
+        let hargaBaru = 0;
+
+        switch (level) {
+            case "n5": hargaBaru = 250000; break;
+            case "n4": hargaBaru = 260000; break;
+            case "n3": hargaBaru = 300000; break;
+            case "n2": hargaBaru = 350000; break;
+            case "n1": hargaBaru = 360000; break;
+            default:
+                console.log("Level tidak valid! Cuman ada n1-n5. Perubahan dibatalkan.");
+                return;
+        }
+
+        peserta.level = level;
+        peserta.totalBiaya = hargaBaru + (hargaBaru * pajak);
+    }
+
+    // 3. Ubah Status Pembayaran (bisa dilewati + validasi)
+    const statusBaru = await tanya("Sudah bayar? (y/n) [" + (peserta.sudahBayar ? "y" : "n") + "]: ");
+    if (statusBaru.trim() !== "") {
+        const jawaban = statusBaru.trim().toLowerCase();
+        if (jawaban === "y") {
+            peserta.sudahBayar = true;
+        } else if (jawaban === "n") {
+            peserta.sudahBayar = false;
+        } else {
+            console.log("Input status harus y atau n! Perubahan dibatalkan.");
+            return;
+        }
+    }
+
+    console.log("\nData peserta " + peserta.id + " berhasil diperbarui!");
+}
+
+// HAPUS DATA PESERTA (Delete)
+async function hapusPeserta() {
+    if (daftarPeserta.length === 0) {
+        console.log("\nData peserta masih kosong.");
+        return;
+    }
+
+    const inputId = await tanya("Masukkan ID peserta yang ingin dihapus: ");
+    const idCari = inputId.trim().toUpperCase();
+
+    if (idCari === "") {
+        console.log("ID tidak boleh kosong!");
+        return;
+    }
+
+    const index = daftarPeserta.findIndex((data) => data.id === idCari);
+
+    if (index === -1) {
+        console.log("ID " + idCari + " tidak ditemukan.");
+        return;
+    }
+
+    const target = daftarPeserta[index]!;
+    console.log("\n== DATA YANG AKAN DIHAPUS ==");
+    console.log("ID    : " + target.id);
+    console.log("Nama  : " + target.nama);
+    console.log("Level : " + target.level);
+
+    const konfirmasi = await tanya("Yakin ingin menghapus data ini? (y/n): ");
+    const jawab = konfirmasi.trim().toLowerCase();
+
+    if (jawab === "y") {
+        daftarPeserta.splice(index, 1);
+        console.log("Data peserta " + idCari + " berhasil dihapus!");
+    } else if (jawab === "n") {
+        console.log("Penghapusan data dibatalkan.");
+    } else {
+        console.log("Input harus y atau n! Penghapusan dibatalkan.");
+    }
+}
