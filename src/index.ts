@@ -210,6 +210,47 @@ async function hapusPeserta() {
     }
 }
 
+async function cariPeserta() {
+  console.log("\n=== CARI DATA PESERTA JLPT ===");
+
+  // 1. Cek apakah data peserta masih kosong
+  if (daftarPeserta.length === 0) {
+    console.log("Belum ada data peserta yang terdaftar.");
+    return;
+  }
+
+  // 2. Minta kata kunci pencarian dari user
+  const keywordInput = await tanya("Masukkan ID, Nama, atau Level (N5-N1) yang dicari: ");
+  const keyword = keywordInput.trim().toLowerCase();
+
+  if (!keyword) {
+    console.log("Kata kunci pencarian tidak boleh kosong.");
+    return;
+  }
+
+  // 3. Filter array daftarPeserta berdasarkan ID, Nama, atau Level
+  const hasilPencarian = daftarPeserta.filter((peserta) => {
+    const cocokId = peserta.id.toLowerCase() === keyword;
+    const cocokNama = peserta.nama.toLowerCase().includes(keyword);
+    const cocokLevel = peserta.level.toLowerCase() === keyword;
+
+    return cocokId || cocokNama || cocokLevel;
+  });
+
+  // 4. Tampilkan hasil pencarian
+  if (hasilPencarian.length === 0) {
+    console.log(`Data peserta dengan kata kunci "${keywordInput.trim()}" tidak ditemukan.`);
+    return;
+  }
+
+  console.log(`\nDitemukan ${hasilPencarian.length} peserta:`);
+  hasilPencarian.forEach((p, index) => {
+    console.log(`${index + 1}. [${p.id}] ${p.nama} - Level ${p.level}`);
+    // Jika di object peserta ada field lain (seperti nilai, status, atau metodeBayar), bisa ditambahkan di sini:
+    // console.log(`   Nilai: ${p.nilai} | Status: ${p.status}`);
+  });
+}
+
 async function tampilMenuUtama() {
     let jalan = true;
     while (jalan) {
