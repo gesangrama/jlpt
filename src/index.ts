@@ -6,6 +6,7 @@ const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout
 });
+// Fungsi bertipe return Promise<string> untuk membaca input pengguna dari terminal
 function tanya(pertanyaan: string): Promise<string> {
     return new Promise((resolve) => rl.question(pertanyaan, resolve));
 }
@@ -32,6 +33,11 @@ const daftarPeserta: PesertaJLPT[] = [
     }
 ];
 console.log(" sistem jlpt  "); 
+// Fungsi bertipe return (number) untuk menghitung total biaya akhir setelah pajak 10%
+function hitungTotalBiaya(hargaDasar: number): number {
+    const nilaiPajak: number = hargaDasar * pajak;
+    return hargaDasar + nilaiPajak;
+}
 function tampilSemusData(): void {
     if (daftarPeserta.length === 0) {
         console.log("\nData peserta masih kosong.");
@@ -53,7 +59,7 @@ function tampilSemusData(): void {
     console.log("Total Pemasukan: Rp " + totalPemasukan);
 }
 // DETAIL PESERTA BERDASARKAN ID (Read Detail)
-async function tampilDetailPeserta()  {
+async function tampilDetailPeserta(): Promise<void>   {
     if (daftarPeserta.length === 0) {
         console.log("\nData peserta masih kosong.");
         return;
@@ -90,7 +96,7 @@ async function tampilDetailPeserta()  {
 
 
 // UPDATE DATA PESERTA
-async function updatePeserta() {
+async function updatePeserta(): Promise<void>  {
     if (daftarPeserta.length === 0) {
         console.log("\nData peserta masih kosong.");
         return;
@@ -170,7 +176,7 @@ async function updatePeserta() {
 }
 
 // HAPUS DATA PESERTA (Delete)
-async function hapusPeserta() {
+async function hapusPeserta() : Promise<void> {
     if (daftarPeserta.length === 0) {
         console.log("\nData peserta masih kosong.");
         return;
@@ -210,7 +216,7 @@ async function hapusPeserta() {
     }
 }
 
-async function cariPeserta() {
+async function cariPeserta() : Promise<void> {
   console.log("\n=== CARI DATA PESERTA JLPT ===");
 
   // 1. Cek apakah data peserta masih kosong
@@ -250,8 +256,8 @@ async function cariPeserta() {
     // console.log(`   Nilai: ${p.nilai} | Status: ${p.status}`);
   });
 }
-
-async function tampilMenuUtama() {
+// Fungsi menu utama dengan perulangan while
+async function tampilMenuUtama() : Promise<void> {
     let jalan = true;
     while (jalan) {
         console.log("\n== Menu Utama ==");
@@ -281,7 +287,7 @@ async function tampilMenuUtama() {
                 await hapusPeserta();
                 break;
             case "6":
-                console.log("masih proses.");
+                await cariPeserta();
                 break;
             case "7":
                 jalan = false;
@@ -295,8 +301,8 @@ async function tampilMenuUtama() {
     console.log("Program selesai.");
     rl.close();
 }
-
-async function inputPendaftaran() {
+// Fungsi pendaftaran peserta baru (Create)
+async function inputPendaftaran() : Promise<void> {
     const nama = await tanya("Masukkan nama: ");
 
     if (nama.trim() === "") {
@@ -328,7 +334,7 @@ async function inputPendaftaran() {
     let member = (inputMember.trim().toLowerCase() == 'y');
 
     const metodeBayar = await tanya("bayar (tunai/transfer/dana): ");
-
+// Seleksi kondisi nested 3 tingkat: cek lulus -> cek skor & member -> switch metode bayar
     if (skorTes >= 50) {
         if (skorTes >= 80 && member == true) {
             switch (metodeBayar.trim().toLowerCase()) {
@@ -348,9 +354,8 @@ async function inputPendaftaran() {
     } else {
         console.log("Tidak lulus");
     }
-
-    let nilaiPajak = harga * pajak;
-    total = harga + nilaiPajak;
+   // Menghitung total biaya akhir melalui fungsi bertipe return
+    total = hitungTotalBiaya(harga);
     console.log("totalbayar " + nama + " : Rp " + total);
 
     const idBaru = "JLPT-00" + (daftarPeserta.length + 1);
